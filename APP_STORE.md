@@ -43,14 +43,16 @@ Xcode'da Signing & Capabilities → Team = kendi hesabın. Ardından Product →
 
 ## 3. App Store sayfası için gerekenler
 
+> Tüm alanların kopyala-yapıştır cevapları: [store/APP_STORE_CONNECT.md](store/APP_STORE_CONNECT.md)
+
 | Gereken | Durum |
 |---|---|
 | Uygulama simgesi 1024×1024 | ✅ `ios/Flipzar/Assets.xcassets/AppIcon.appiconset` |
 | Gizlilik manifesti | ✅ `PrivacyInfo.xcprivacy` (veri toplanmıyor, izleme yok) |
 | Şifreleme beyanı | ✅ `ITSAppUsesNonExemptEncryption = false` |
-| Ekran görüntüleri: iPhone 6.9" (1320×2868) | ⏳ henüz hazırlanmadı |
-| **Gizlilik politikası URL'si** (Apple tüm uygulamalar için istiyor) | ⏳ sende |
-| Destek URL'si | ⏳ sende |
+| Ekran görüntüleri: iPhone 6.9" (1320×2868) | ✅ `store/screenshots/` (5 adet) |
+| **Gizlilik politikası URL'si** | ✅ https://fatihcalmaz90.github.io/flipzar/privacy.html |
+| Destek URL'si | ✅ https://fatihcalmaz90.github.io/flipzar/support.html |
 | App Privacy formu | "Data Not Collected" seç |
 | Yaş derecelendirmesi | Tüm sorulara "None" → 4+ (gerçek para veya kumar yok) |
 | Kategori | Games → Board (ikincil: Entertainment) |

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipzar Support</title>
+<link rel="icon" type="image/png" href="icon-512.png">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#121214;--mute:#6b6b70;--line:#e6e6e8;--soft:#f4f4f5;--acc:#e5383b}
+@media(prefers-color-scheme:dark){:root{--bg:#151517;--ink:#f2f2f3;--mute:#9a9aa0;--line:#2a2a2e;--soft:#222225}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px max(5vw,20px) 64px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+header img{width:56px;height:56px;border-radius:13px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:32px 0 8px}
+p{margin:0 0 12px}
+.meta{color:var(--mute);font-size:15px;margin:0}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;margin:4px 0 8px}
+details{border-top:1px solid var(--line);padding:14px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font-weight:600;cursor:pointer;min-height:28px}
+details p{margin:10px 0 0;color:var(--ink)}
+a{color:var(--acc)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-180.png" alt="">
+    <div>
+      <h1>Flipzar Support</h1>
+      <p class="meta">Roll dice and flip a coin. Tap or shake.</p>
+    </div>
+  </header>
+
+  <h2>Contact</h2>
+  <p>Found a bug or have an idea? Open a request on GitHub and we will get back to you.</p>
+  <a class="cta" href="https://github.com/fatihcalmaz90/flipzar/issues/new">Contact support</a>
+  <p class="meta">A free GitHub account is needed to send a request.</p>
+
+  <h2>Questions</h2>
+  <details open>
+    <summary>How do I roll the dice?</summary>
+    <p>Tap the dice, or shake your phone. Use − and + to choose 1 to 5 dice, and 2D / 3D to switch the dice style.</p>
+  </details>
+  <details>
+    <summary>How do I flip a coin?</summary>
+    <p>Open the Coin tab at the bottom, then tap the coin or shake your phone.</p>
+  </details>
+  <details>
+    <summary>Shaking does not roll the dice</summary>
+    <p>Give the phone a short, firm shake. In the web version on iPhone, Safari asks for motion access on your first tap. Choose Allow. If you chose Don't Allow, close the tab and open the page again.</p>
+  </details>
+  <details>
+    <summary>How do I turn vibration off?</summary>
+    <p>Tap the phone icon at the top right. A line through the icon means vibration is off. The web version cannot vibrate on iPhone because Safari does not allow it.</p>
+  </details>
+  <details>
+    <summary>Where is my roll history?</summary>
+    <p>Tap the clock icon at the top right. Use Clear to delete it. History is stored only on your device.</p>
+  </details>
+  <details>
+    <summary>Are the results random and fair?</summary>
+    <p>Yes. Every roll and flip uses the device's cryptographically secure random number generator.</p>
+  </details>
+
+  <footer>Flipzar · <a href="privacy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>

@@ -22,6 +22,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .app{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.demo .app{padding-top:62px;padding-bottom:28px}
+.demo .panel{padding-bottom:52px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 4px}
 .top h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
 .icon{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
@@ -148,10 +150,23 @@ const KEY = 'flipzar.v1';
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) {}
+
+// Demo mode for store screenshots, e.g. index.html#demo&tab=dice&mode=3d&vals=6,5&sheet=1
+// Only active with a #demo hash; never reads or writes the player's saved data.
+const DEMO = location.hash.indexOf('#demo') === 0 ? Object.fromEntries(new URLSearchParams(location.hash.slice(5))) : null;
+if (DEMO) {
+  document.documentElement.classList.add('demo');
+  const at = ['8:41 PM','8:40 PM','8:40 PM','8:39 PM','8:38 PM','8:37 PM','8:36 PM'];
+  saved = { tab: DEMO.tab, mode: DEMO.mode, coin: DEMO.coin, vib: true,
+    n: DEMO.vals ? DEMO.vals.split(',').length : 2,
+    dh: [['11','6 + 5'],['7','3 + 4'],['9','4 + 5'],['12','6 + 6'],['5','1 + 4'],['8','2 + 6'],['10','5 + 5']].map((x,i)=>({v:x[0],d:x[1],t:at[i]})),
+    ch: ['Heads','Tails','Heads','Heads','Tails','Heads','Tails'].map((v,i)=>({v,t:at[i]})) };
+}
 const st = {tab: saved.tab==='coin'?'coin':'dice', mode: saved.mode==='2d'?'2d':'3d', n: Math.min(5,Math.max(1,+saved.n||2)),
   vals: [], rot: [], coin: saved.coin==='tails'?'tails':'heads', coinRot: 0,
   dh: Array.isArray(saved.dh)?saved.dh:[], ch: Array.isArray(saved.ch)?saved.ch:[], vib: saved.vib!==false, busy:false};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({tab:st.tab,mode:st.mode,n:st.n,coin:st.coin,vib:st.vib,dh:st.dh,ch:st.ch})); } catch(e) {} };
+if (DEMO && DEMO.vals) st.vals = DEMO.vals.split(',').map(Number).filter(v => v >= 1 && v <= 6).slice(0, 5);
+const save = () => { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify({tab:st.tab,mode:st.mode,n:st.n,coin:st.coin,vib:st.vib,dh:st.dh,ch:st.ch})); } catch(e) {} };
 
 const rnd = k => {const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k;};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -286,6 +301,7 @@ if(!window.FlipzarNative){
 $('m2').setAttribute('aria-pressed', st.mode==='2d'); $('m3').setAttribute('aria-pressed', st.mode==='3d');
 if(st.coin==='tails'){ st.coinRot=180; $('coin').style.transition='none'; $('coin').style.transform='rotateX(180deg)'; requestAnimationFrame(()=>requestAnimationFrame(()=>{$('coin').style.transition='';})); }
 setVib(st.vib); setN(st.n); setTab(st.tab);
+if (DEMO && DEMO.sheet) openSheet(true);
 }
 </script>
 </body>
