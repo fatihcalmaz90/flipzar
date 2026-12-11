@@ -1,0 +1,35 @@
+# XcodeGen spec. On a Mac:  brew install xcodegen && cd ios && xcodegen
+# This creates Flipzar.xcodeproj; open it in Xcode.
+name: Flipzar
+options:
+  bundleIdPrefix: com.flipzar
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"          # iPhone only (no iPad screenshots needed)
+    DEVELOPMENT_TEAM: ""                 # set your Apple Team ID here or in Xcode
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Flipzar:
+    type: application
+    platform: iOS
+    sources:
+      - path: Flipzar
+      - path: ../assets                  # the same game files the Android app uses
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.flipzar.app
+        PRODUCT_NAME: Flipzar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Flipzar/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_BITCODE: NO

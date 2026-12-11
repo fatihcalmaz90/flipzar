@@ -1,0 +1,76 @@
+# Builds the iOS app on GitHub's Mac machines (no Mac needed locally).
+#  - Every push: compiles for the iOS Simulator (checks the project builds; no Apple account needed).
+#  - Manual run ("Run workflow") with upload=true: signs and uploads to App Store Connect / TestFlight.
+#    Needs these repository secrets (Settings > Secrets and variables > Actions):
+#      APPLE_TEAM_ID        10-character Team ID (developer.apple.com > Membership)
+#      ASC_KEY_ID           App Store Connect API key ID
+#      ASC_ISSUER_ID        App Store Connect API issuer ID
+#      ASC_KEY_P8           contents of the AuthKey_XXXX.p8 file
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", "assets/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign and upload to TestFlight"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen
+
+      - name: Build for Simulator
+        if: ${{ !inputs.upload }}
+        run: |
+          cd ios
+          xcodebuild -project Flipzar.xcodeproj -scheme Flipzar \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Archive and upload to TestFlight
+        if: ${{ inputs.upload }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          cd ios
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))
+
+          xcodebuild -project Flipzar.xcodeproj -scheme Flipzar \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Flipzar.xcarchive \
+            DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=$BUILD_NUMBER \
+            $AUTH archive
+
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+
+          xcodebuild -exportArchive -archivePath build/Flipzar.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export $AUTH
+          rm -f "$KEY"

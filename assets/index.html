@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Flipzar</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#121214;--mute:#6b6b70;--line:#e6e6e8;--soft:#f4f4f5;--acc:#e5383b;--die:#fbfbfa;--pip:#18181b}
+@media(prefers-color-scheme:dark){:root{--bg:#151517;--ink:#f2f2f3;--mute:#9a9aa0;--line:#2a2a2e;--soft:#222225}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 4px}
+.top h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.icon svg{width:22px;height:22px}
+.acts{display:flex;gap:8px}
+.icon .slash{display:none}
+.icon[aria-pressed=false]{color:var(--mute)}
+.icon[aria-pressed=false] .slash{display:inline}
+.ctrls{display:flex;justify-content:space-between;gap:12px;padding:12px 20px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;min-width:54px;height:40px;font-weight:600;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.step{display:flex;align-items:center;background:var(--soft);border-radius:12px;padding:3px}
+.step button{border:0;background:none;width:44px;height:40px;border-radius:9px;font-size:22px;line-height:1}
+.step button:disabled{opacity:.3}
+.step output{min-width:58px;text-align:center;font-weight:600;font-size:15px;white-space:nowrap}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:0 16px;perspective:900px}
+.tray{--s:110px;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--s)*.28) calc(var(--s)*.22)}
+.result{font-size:clamp(48px,14vw,64px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-height:1em}
+.sub{font-size:15px;color:var(--mute);margin-top:-14px;min-height:22px;text-align:center}
+.tap{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;padding:0 20px 14px;justify-content:center}
+.die2{width:var(--s);height:var(--s);border-radius:22%;background:var(--die);box-shadow:inset 0 calc(var(--s)*-.05) 0 rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.08),0 10px 22px -8px rgba(0,0,0,.4)}
+.die2.shake{animation:wob .45s ease-out}
+@keyframes wob{0%{transform:rotate(0) scale(1)}30%{transform:rotate(-14deg) scale(.9)}60%{transform:rotate(10deg) scale(1.05)}100%{transform:rotate(0) scale(1)}}
+.face{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:18%;gap:2px}
+.face span{width:calc(var(--s)*.17);height:calc(var(--s)*.17);border-radius:50%;background:var(--pip);place-self:center;box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}
+.face.one span{width:calc(var(--s)*.26);height:calc(var(--s)*.26);background:var(--acc)}
+.cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.75,.25,1)}
+.cube .face{position:absolute;inset:0;border-radius:18%;background:var(--die);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 0 calc(var(--s)*.2) rgba(0,0,0,.13);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.slot{width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;position:relative}
+.slot::after{content:"";position:absolute;bottom:calc(var(--s)*-.12);left:12%;right:12%;height:10px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(5px);z-index:-1}
+.coinbox.toss{animation:toss 1.1s cubic-bezier(.3,.1,.3,1)}
+@keyframes toss{0%{transform:translateY(0)}45%{transform:translateY(-150px) scale(1.08)}100%{transform:translateY(0)}}
+.coin{width:min(62vw,240px);height:min(62vw,240px);position:relative;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.1,.3,1)}
+.coin div{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#ffe9a6,#e2b33c 45%,#a87814);box-shadow:inset 0 0 0 8px #c99a2e,inset 0 0 0 10px #f6d67a,inset 0 0 0 18px rgba(0,0,0,.05),0 14px 26px -12px rgba(0,0,0,.5);color:#6b4a07}
+.coin .tails{transform:rotateX(180deg)}
+.coin b{font-size:72px;line-height:1;font-weight:800}
+.coin em{font-style:normal;font-size:16px;font-weight:700;letter-spacing:.12em;margin-top:6px}
+.tabs{display:flex;border-top:1px solid var(--line);padding:6px 20px 8px}
+.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;height:56px;justify-content:center;font-size:12px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs svg{width:26px;height:26px}
+.sheet{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.open{opacity:1;pointer-events:auto}
+.panel{background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:72%;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .2s}
+.sheet.open .panel{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.phead h2{margin:0;font-size:20px;font-weight:800}
+.phead button{border:0;background:none;color:var(--acc);font-weight:600;font-size:15px;min-height:44px;padding:0 4px}
+.stats{color:var(--mute);font-size:14px;margin-bottom:8px}
+.list{overflow-y:auto;margin:0;padding:0;list-style:none;-webkit-overflow-scrolling:touch}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.list li b{font-weight:700}
+.list li span{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);justify-content:center!important}
+[hidden]{display:none!important}
+@media(max-height:620px){.top{padding-top:8px}.ctrls{padding:6px 20px}.stage{gap:16px}}
+@media(prefers-reduced-motion:reduce){.cube,.coin{transition-duration:.01s}.coinbox.toss,.die2.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1 id="ttl">Dice</h1>
+    <div class="acts">
+    <button id="vBtn" class="icon" aria-label="Vibration" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/><path class="slash" d="M3 3l18 18"/></svg></button>
+    <button id="hBtn" class="icon" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+    </div>
+  </div>
+
+  <div id="diceUI" class="ctrls">
+    <div class="seg" role="group" aria-label="Dice style">
+      <button id="m2" aria-pressed="false">2D</button>
+      <button id="m3" aria-pressed="true">3D</button>
+    </div>
+    <div class="step" aria-label="Number of dice">
+      <button id="minus" aria-label="Fewer dice">−</button>
+      <output id="cnt">2 dice</output>
+      <button id="plus" aria-label="More dice">+</button>
+    </div>
+  </div>
+
+  <div id="stage" class="stage" role="button" tabindex="0" aria-label="Tap to roll" aria-live="polite">
+    <div id="diceView"><div id="tray" class="tray"></div></div>
+    <div id="coinView" hidden>
+      <div id="coinbox" class="coinbox">
+        <div id="coin" class="coin">
+          <div class="heads"><b>H</b><em>HEADS</em></div>
+          <div class="tails"><b>T</b><em>TAILS</em></div>
+        </div>
+      </div>
+    </div>
+    <div id="res" class="result"></div>
+    <div id="sub" class="sub"></div>
+  </div>
+
+  <div class="tap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span id="tapTxt">Tap the dice or shake your phone</span></div>
+
+  <nav class="tabs" role="tablist">
+    <button id="tDice" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Dice</button>
+    <button id="tCoin" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/></svg>Coin</button>
+  </nav>
+
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <div class="panel" role="dialog" aria-label="History">
+      <div class="grab"></div>
+      <div class="phead"><h2 id="hTtl">Dice history</h2><button id="clr">Clear</button></div>
+      <div id="stats" class="stats"></div>
+      <ul id="list" class="list"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const PIPS = {1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const FACES = [[1,''],[2,'rotateX(90deg) '],[3,'rotateY(90deg) '],[4,'rotateY(-90deg) '],[5,'rotateX(-90deg) '],[6,'rotateY(180deg) ']];
+const SHOW = {1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+const BASE = {1:190,2:140,3:112,4:124,5:92};
+const WRAP = {1:1,2:2,3:3,4:2,5:3};
+const KEY = 'flipzar.v1';
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) {}
+const st = {tab: saved.tab==='coin'?'coin':'dice', mode: saved.mode==='2d'?'2d':'3d', n: Math.min(5,Math.max(1,+saved.n||2)),
+  vals: [], rot: [], coin: saved.coin==='tails'?'tails':'heads', coinRot: 0,
+  dh: Array.isArray(saved.dh)?saved.dh:[], ch: Array.isArray(saved.ch)?saved.ch:[], vib: saved.vib!==false, busy:false};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({tab:st.tab,mode:st.mode,n:st.n,coin:st.coin,vib:st.vib,dh:st.dh,ch:st.ch})); } catch(e) {} };
+
+const rnd = k => {const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k;};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pips = v => PIPS[v].map(i=>`<span style="grid-area:${Math.ceil(i/3)}/${(i-1)%3+1}"></span>`).join('');
+const faceCls = v => 'face' + (v===1 ? ' one' : '');
+const now = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+const buzz = ms => { if (!st.vib) return; try { if (window.FlipzarNative) FlipzarNative.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch(e) { console.log('vibrate failed: ' + e); } };
+
+function dieSize(){
+  const w = $('stage').clientWidth - 32, h = $('stage').clientHeight - 130;
+  const c = WRAP[st.n], r = Math.ceil(st.n / c);
+  const byW = w / (c + (c-1)*.22), byH = h / (r + (r-1)*.28);
+  return Math.floor(Math.max(56, Math.min(BASE[st.n] * 1.25, byW, byH)));
+}
+function cubeT(i){const [x,y]=st.rot[i];return `rotateX(${x}deg) rotateY(${y}deg)`;}
+function aim(i, v, spin){
+  const [sx,sy]=SHOW[v]; const [x,y]=st.rot[i];
+  const tx = spin ? 2+rnd(2) : 0, ty = spin ? 2+rnd(2) : 0;
+  st.rot[i]=[Math.ceil((x-sx)/360)*360+sx+tx*360, Math.ceil((y-sy)/360)*360+sy+ty*360];
+}
+function renderTray(){
+  const t=$('tray'), s=dieSize(), c=WRAP[st.n];
+  t.style.setProperty('--s', s+'px');
+  t.style.maxWidth = (c*s + (c-1)*s*.22 + 2) + 'px';
+  while(st.rot.length<st.n) st.rot.push([0,0]);
+  while(st.vals.length<st.n) st.vals.push(1+rnd(6));
+  st.vals.length=st.n; st.rot.length=st.n;
+  if(st.mode==='3d'){
+    st.vals.forEach((v,i)=>aim(i,v,false));
+    t.innerHTML = st.vals.map((v,i)=>`<div class="slot"><div class="cube" style="transform:${cubeT(i)}">${FACES.map(([f,tr])=>`<div class="${faceCls(f)}" style="transform:${tr}translateZ(${s/2}px)">${pips(f)}</div>`).join('')}</div></div>`).join('');
+  } else {
+    t.innerHTML = st.vals.map(v=>`<div class="slot"><div class="die2 ${faceCls(v)}">${pips(v)}</div></div>`).join('');
+  }
+}
+function showDiceResult(){
+  $('res').textContent = st.vals.reduce((a,b)=>a+b,0);
+  $('sub').textContent = st.n>1 ? st.vals.join(' + ') : 'You rolled';
+}
+function showCoinResult(){
+  $('res').textContent = st.coin==='heads' ? 'Heads' : 'Tails';
+  $('sub').textContent = '';
+}
+function renderSheet(){
+  const dice = st.tab==='dice', a = dice ? st.dh : st.ch;
+  $('hTtl').textContent = dice ? 'Dice history' : 'Coin history';
+  if(dice){
+    const sums = a.map(x=>+x.v);
+    $('stats').textContent = a.length ? `${a.length} ${a.length===1?"roll":"rolls"} · average ${(sums.reduce((p,q)=>p+q,0)/a.length).toFixed(1)} · highest ${Math.max(...sums)}` : '';
+  } else {
+    const h = a.filter(x=>x.v==='Heads').length;
+    $('stats').textContent = a.length ? `${a.length} ${a.length===1?"flip":"flips"} · Heads ${h} · Tails ${a.length-h}` : '';
+  }
+  $('list').innerHTML = a.length ? a.map(x=>`<li><div><b>${esc(x.v)}</b>${x.d?` <span>${esc(x.d)}</span>`:''}</div><span>${esc(x.t)}</span></li>`).join('') : '<li class="empty">No history yet</li>';
+}
+
+function rollDice(){
+  if(st.busy) return; st.busy=true;
+  st.vals = st.vals.map(()=>1+rnd(6));
+  const slots = [...$('tray').children];
+  $('res').textContent=''; $('sub').textContent='';
+  buzz(15);
+  if(st.mode==='3d'){
+    st.vals.forEach((v,i)=>{aim(i,v,true); slots[i].firstChild.style.transform=cubeT(i);});
+    setTimeout(done,1000);
+  } else {
+    let k=0;
+    const iv=setInterval(()=>{
+      slots.forEach((s,i)=>{const v = k<5 ? 1+rnd(6) : st.vals[i]; const d=s.firstChild; d.className='die2 '+faceCls(v); void d.offsetWidth; d.classList.add('shake'); d.innerHTML=pips(v);});
+      if(++k>5){clearInterval(iv);done();}
+    },75);
+  }
+  function done(){
+    st.dh.unshift({v:String(st.vals.reduce((a,b)=>a+b,0)), d:st.n>1?st.vals.join(' + '):'', t:now()});
+    st.dh.length=Math.min(st.dh.length,100); showDiceResult(); buzz(40); save(); st.busy=false;
+  }
+}
+function flip(){
+  if(st.busy) return; st.busy=true;
+  st.coin = rnd(2) ? 'heads' : 'tails';
+  st.coinRot = Math.ceil(st.coinRot/360)*360 + 360*4 + (st.coin==='heads' ? 0 : 180);
+  $('coin').style.transform = `rotateX(${st.coinRot}deg)`;
+  const b=$('coinbox'); b.classList.remove('toss'); void b.offsetWidth; b.classList.add('toss');
+  $('res').textContent=''; buzz(15);
+  setTimeout(()=>{st.ch.unshift({v:st.coin==='heads'?'Heads':'Tails', t:now()}); st.ch.length=Math.min(st.ch.length,100); showCoinResult(); buzz(40); save(); st.busy=false;},1100);
+}
+const sheetOpen = () => $('sheet').classList.contains('open');
+const act = () => { if(sheetOpen()) return; st.tab==='dice' ? rollDice() : flip(); };
+
+function setTab(t){
+  st.tab=t;
+  $('tDice').setAttribute('aria-selected', t==='dice'); $('tCoin').setAttribute('aria-selected', t==='coin');
+  $('ttl').textContent = t==='dice' ? 'Dice' : 'Coin';
+  $('diceUI').hidden = $('diceView').hidden = t!=='dice';
+  $('coinView').hidden = t!=='coin';
+  $('tapTxt').textContent = t==='dice' ? 'Tap the dice or shake your phone' : 'Tap the coin or shake your phone';
+  $('stage').setAttribute('aria-label', t==='dice' ? 'Tap to roll' : 'Tap to flip');
+  if(t==='dice'){ renderTray(); showDiceResult(); } else showCoinResult();
+  save();
+}
+function setMode(m){ if(st.busy) return; st.mode=m; $('m2').setAttribute('aria-pressed',m==='2d'); $('m3').setAttribute('aria-pressed',m==='3d'); renderTray(); save(); }
+function setN(n){ if(st.busy) return; st.n=Math.max(1,Math.min(5,n)); $('cnt').textContent = st.n + (st.n>1?' dice':' die'); $('minus').disabled=st.n===1; $('plus').disabled=st.n===5; renderTray(); showDiceResult(); save(); }
+function openSheet(o){ if(o) renderSheet(); $('sheet').classList.toggle('open',o); $('sheet').setAttribute('aria-hidden',!o); }
+
+$('stage').addEventListener('click', act);
+$('stage').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();act();} });
+$('tDice').addEventListener('click', ()=>setTab('dice'));
+$('tCoin').addEventListener('click', ()=>setTab('coin'));
+$('m2').addEventListener('click', ()=>setMode('2d'));
+$('m3').addEventListener('click', ()=>setMode('3d'));
+$('minus').addEventListener('click', ()=>setN(st.n-1));
+$('plus').addEventListener('click', ()=>setN(st.n+1));
+$('hBtn').addEventListener('click', ()=>openSheet(true));
+function setVib(on){ st.vib=on; $('vBtn').setAttribute('aria-pressed', on); $('vBtn').setAttribute('aria-label', on ? 'Vibration on' : 'Vibration off'); }
+$('vBtn').addEventListener('click', ()=>{ setVib(!st.vib); if(st.vib) buzz(40); save(); });
+$('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') openSheet(false); });
+$('clr').addEventListener('click', ()=>{ if(st.tab==='dice') st.dh=[]; else st.ch=[]; renderSheet(); save(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') openSheet(false); });
+let rz; const onResize = () => { clearTimeout(rz); rz = setTimeout(()=>{ if(!st.busy && st.tab==='dice') renderTray(); }, 120); };
+const roStage = new ResizeObserver(onResize); roStage.observe($('stage'));
+
+// Native bridge: the Android app calls these
+window.flipzarShake = act;
+window.flipzarBack = () => { if(sheetOpen()){ openSheet(false); return true; } return false; };
+
+// Browser fallback for shake (the Android app uses its own sensor instead)
+if(!window.FlipzarNative){
+  let last=0;
+  const onMotion = e => { const a=e.accelerationIncludingGravity; if(!a) return; const g=Math.hypot(a.x||0,a.y||0,a.z||0), t=Date.now(); if(g>22 && t-last>1200){last=t;act();} };
+  try{ if(typeof DeviceMotionEvent!=='undefined'){ if(typeof DeviceMotionEvent.requestPermission==='function'){ document.addEventListener('click',()=>{DeviceMotionEvent.requestPermission().then(p=>{if(p==='granted')window.addEventListener('devicemotion',onMotion);}).catch(()=>{});},{once:true}); } else window.addEventListener('devicemotion',onMotion); } }catch(e){}
+}
+
+$('m2').setAttribute('aria-pressed', st.mode==='2d'); $('m3').setAttribute('aria-pressed', st.mode==='3d');
+if(st.coin==='tails'){ st.coinRot=180; $('coin').style.transition='none'; $('coin').style.transform='rotateX(180deg)'; requestAnimationFrame(()=>requestAnimationFrame(()=>{$('coin').style.transition='';})); }
+setVib(st.vib); setN(st.n); setTab(st.tab);
+}
+</script>
+</body>
+</html>
